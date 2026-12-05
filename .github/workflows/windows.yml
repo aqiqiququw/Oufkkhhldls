@@ -1,1 +1,36 @@
+name: Subir Windows 11 RDP
 
+on:
+  workflow_dispatch:
+
+jobs:
+  windows-vm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conectar no Tailscale
+        uses: tailscale/github-action@v2
+        with:
+          authkey: ${{ secrets.tskey-auth-kwkwzHmj1J11CNTRL-HWpwB5BLyEhVTWLoUcpGFhuUFTeFAkeQE }}
+
+      - name: Iniciar Windows 11
+        run: |
+          docker run -d --name windows11 \
+            --device=/dev/kvm \
+            --cap-add NET_ADMIN \
+            -p 3389:3389 \
+            -e VERSION="11" \
+            -e RAM_SIZE="4G" \
+            -e CPU_CORES="2" \
+            -e USERNAME="Pedrinho" \
+            -e PASSWORD="SenhaForte2026!" \
+            dockurr/windows
+
+      - name: Exibir IP e manter ativo
+        run: |
+          echo "Aguardando o Windows iniciar..."
+          sleep 120
+          echo "========================================"
+          echo "USE ESTE IP NO SEU CELULAR:"
+          tailscale ip -4
+          echo "========================================"
+          sleep 18000
